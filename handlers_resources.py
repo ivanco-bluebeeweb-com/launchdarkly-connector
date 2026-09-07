@@ -19,7 +19,7 @@ async def list_flags(params: ListFlagParams, ctx) -> ActionResult:
             rid = str(r.get("id") or r.get("key") or r.get("uuid") or "unknown")
             rname = r.get("name") or r.get("title") or r.get("label") or rid
             items.append({"id": rid, "name": rname, "status": r.get("status"), "created_at": r.get("createdAt") or r.get("created_at"), "raw": r})
-        return ActionResult.ok({"flags": items, "total": len(items)}, summary=f"Found {len(items)} flags.")
+        return ActionResult.success({"flags": items, "total": len(items)}, summary=f"Found {len(items)} flags.")
     except Exception as e:
         return ActionResult.error(f"Error listing flags: {e}")
 
@@ -30,7 +30,7 @@ async def get_flag(params: GetFlagParams, ctx) -> ActionResult:
         r = await client.get_flag(params.flag_id)
         rid = str(r.get("id") or params.flag_id)
         rname = r.get("name") or r.get("title") or rid
-        return ActionResult.ok({"id": rid, "name": rname, "status": r.get("status"), "created_at": r.get("createdAt") or r.get("created_at"), "raw": r}, summary=f"Retrieved Flag {rid}.")
+        return ActionResult.success({"id": rid, "name": rname, "status": r.get("status"), "created_at": r.get("createdAt") or r.get("created_at"), "raw": r}, summary=f"Retrieved Flag {rid}.")
     except Exception as e:
         return ActionResult.error(f"Error retrieving Flag: {e}")
 
@@ -39,7 +39,7 @@ async def audit_flag_health(params: ConnectionIdParams, ctx) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         items = await client.list_flags(limit=50)
-        return ActionResult.ok({
+        return ActionResult.success({
             "healthy": True,
             "total_flags": len(items),
             "details": {"sample_count": len(items)},
